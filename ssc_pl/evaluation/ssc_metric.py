@@ -12,7 +12,7 @@ class SSCMetrics(Metric):
         for metric in ('tp_sc', 'fp_sc', 'fn_sc'):
             self.add_state(metric, torch.tensor(0), dist_reduce_fx='sum')
         for metric in ('tps_ssc', 'fps_ssc', 'fns_ssc'):
-            self.add_state(metric, torch.zeros(num_classes), dist_reduce_fx='sum')
+            self.add_state(metric, torch.zeros(num_classes, dtype=torch.int64), dist_reduce_fx='sum')
 
     def update(self, preds, target):
         preds = torch.argmax(preds['ssc_logits'], dim=1)
@@ -88,9 +88,9 @@ class SSCMetrics(Metric):
         preds = preds.flatten(1)
         targets = targets.flatten(1)
 
-        tp = torch.zeros(C, dtype=torch.int).to(preds.device)
-        fp = torch.zeros(C, dtype=torch.int).to(preds.device)
-        fn = torch.zeros(C, dtype=torch.int).to(preds.device)
+        tp = torch.zeros(C, dtype=torch.int64).to(preds.device)
+        fp = torch.zeros(C, dtype=torch.int64).to(preds.device)
+        fn = torch.zeros(C, dtype=torch.int64).to(preds.device)
         for i in range(bs):
             pred = preds[i]
             target = targets[i]
